@@ -1,0 +1,6 @@
+{
+  "name": "BizPoint - School Business Center",
+  "description": "Aplikasi Business Center & Koperasi Sekolah dengan manajemen siswa, stok, laporan real-time, QRIS, dan UI Gojek responsif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

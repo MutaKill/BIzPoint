@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # PostgreSQL Database Container
+  # ==========================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: bizpoint-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bizpoint_db
+      POSTGRES_USER: bizpoint_user
+      POSTGRES_PASSWORD: bizpoint_secret_password_2026
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - bizpoint_pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bizpoint_user -d bizpoint_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bizpoint_network
+
+  # ==========================================
+  # BizPoint Web Application Container
+  # ==========================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bizpoint-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://bizpoint_user:bizpoint_secret_password_2026@postgres:5432/bizpoint_db
+      APP_NAME: "BizPoint School Business Center"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - bizpoint_network
+
+volumes:
+  bizpoint_pgdata:
+    driver: local
+
+networks:
+  bizpoint_network:
+    driver: bridge
